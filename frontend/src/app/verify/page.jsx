@@ -60,6 +60,12 @@ function VerifyContent() {
               <dt>Date of issue</dt><dd>{new Date(result.issue_date).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</dd>
               <dt>Certificate ID</dt><dd>{result.certificate_id}</dd>
             </dl>
+            {result.qr_code && (
+              <div style={{textAlign:'center',marginTop:16}}>
+                <img src={result.qr_code} alt="Verification QR code" style={{width:120,height:120,border:'1px solid #e5e8ec',borderRadius:8,padding:6}} />
+                <p style={{fontSize:11,color:'#778191',marginTop:6}}>Scan to verify this certificate</p>
+              </div>
+            )}
             {isVerified && <div className="download-row"><a href={downloadUrl(result.certificate_id)} target="_blank" rel="noreferrer">Download certificate PDF</a></div>}
           </div>
         )}

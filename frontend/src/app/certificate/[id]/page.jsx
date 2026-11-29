@@ -76,7 +76,7 @@ export default function CertificatePage() {
           <div className="issued-certificate-canvas">
             <div ref={certRef} className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
               {template
-                ? <Certificate template={template} data={record} custom={record.customization_data || {}} />
+                ? <Certificate template={template} data={record} custom={record.customization_data || {}} qrCode={record.qr_code} />
                 : <div style={{padding:'40px',textAlign:'center',color:'#647184'}}>Loading preview…</div>
               }
             </div>

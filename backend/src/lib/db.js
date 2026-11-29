@@ -81,11 +81,13 @@ async function initDb() {
         description TEXT, issue_date DATE NOT NULL, director_name VARCHAR(180) NOT NULL,
         template_id INTEGER NOT NULL REFERENCES templates(id),
         logo_path VARCHAR(255), signature_path VARCHAR(255),
-        customization_data JSONB, verification_status VARCHAR(20) NOT NULL DEFAULT 'verified',
+        customization_data JSONB, qr_code TEXT,
+        verification_status VARCHAR(20) NOT NULL DEFAULT 'verified',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `);
     await seedTemplates(client);
+    await client.query(`ALTER TABLE certificates ADD COLUMN IF NOT EXISTS qr_code TEXT`);
   } finally {
     client.release();
   }

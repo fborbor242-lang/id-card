@@ -22,7 +22,7 @@ function getCertStyle(template, custom = {}) {
   };
 }
 
-export default function Certificate({ template, data = {}, custom = {}, logo = null, signature = null }) {
+export default function Certificate({ template, data = {}, custom = {}, logo = null, signature = null, qrCode = null }) {
   const fields = {
     organization_name: data.organization_name || 'Organization Name',
     certificate_title: data.certificate_title || 'Certificate of Achievement',
@@ -77,6 +77,13 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
           </div>
         </footer>
       </div>
+      {qrCode && (
+        <img
+          src={qrCode}
+          alt="Scan to verify"
+          style={{ position:'absolute', bottom:'3%', right:'3%', width:'8%', minWidth:40, maxWidth:80, zIndex:10 }}
+        />
+      )}
     </article>
   );
 }

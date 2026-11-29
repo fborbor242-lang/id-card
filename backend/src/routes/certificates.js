@@ -99,13 +99,17 @@ router.post('/generate', upload.fields([{ name: 'logo', maxCount: 1 }, { name: '
       savedFiles.push(dest);
     }
 
+    const verifyUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/verify?id=${certId}`;
+    const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 120, margin: 1 });
+
     await pool.query(
-      `INSERT INTO certificates (certificate_id,recipient_name,certificate_title,course_name,organization_name,description,issue_date,director_name,template_id,logo_path,signature_path,customization_data)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      `INSERT INTO certificates (certificate_id,recipient_name,certificate_title,course_name,organization_name,description,issue_date,director_name,template_id,logo_path,signature_path,customization_data,qr_code)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [certId, data.recipient_name, data.certificate_title, data.course_name, data.organization_name,
        data.description, data.issue_date, data.director_name, tRows[0].id,
        data.logo_path || null, data.signature_path || null,
-       Object.keys(custom).length ? JSON.stringify(custom) : null]
+       Object.keys(custom).length ? JSON.stringify(custom) : null,
+       qrDataUrl]
     );
 
     res.json({ certificate_id: certId });
@@ -120,7 +124,7 @@ router.post('/generate', upload.fields([{ name: 'logo', maxCount: 1 }, { name: '
 router.get('/verify/:id', async (req, res) => {
   try {
     const { rows } = await pool.query(
-      `SELECT c.certificate_id,c.recipient_name,c.certificate_title,c.organization_name,c.issue_date,c.verification_status,t.template_name
+      `SELECT c.certificate_id,c.recipient_name,c.certificate_title,c.organization_name,c.issue_date,c.verification_status,c.qr_code,t.template_name
        FROM certificates c INNER JOIN templates t ON t.id=c.template_id
        WHERE c.certificate_id=$1 LIMIT 1`,
       [req.params.id.toUpperCase()]
@@ -158,11 +162,14 @@ router.get('/download/:id', async (req, res) => {
 
     const markup = renderCertificate(template, record, custom, renderOptions);
     const isPortrait = template.orientation === 'portrait';
+    const qrHtml = record.qr_code
+      ? `<img src="${record.qr_code}" style="position:absolute;bottom:8mm;right:8mm;width:22mm;height:22mm;z-index:10" alt="Verify QR">`
+      : '';
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CERT_CSS}
       .pdf-document .certificate{position:absolute;top:0;left:0;width:${isPortrait?'210mm':'297mm'};height:${isPortrait?'297mm':'210mm'};margin:0;aspect-ratio:auto;padding:${isPortrait?'17mm':'12mm'};overflow:hidden}
       @page{size:A4 ${isPortrait?'portrait':'landscape'};margin:0}
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    </style></head><body class="pdf-document">${markup}</body></html>`;
+    </style></head><body class="pdf-document" style="position:relative">${markup}${qrHtml}</body></html>`;
 
     const file = { content: html };
     const pdfOptions = { format: 'A4', landscape: !isPortrait, printBackground: true, margin: { top:0, right:0, bottom:0, left:0 } };
