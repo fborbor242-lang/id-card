@@ -1,9 +1,5 @@
 'use client';
 
-function esc(s) {
-  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
 function certificateStyle(template, custom = {}) {
   const colors = { ...template.colors };
   for (const key of ['background','border','heading','name','text','accent']) {
@@ -27,7 +23,7 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
     director_name: data.director_name || 'Director or Instructor',
     certificate_id: data.certificate_id || 'B231-XXXXXXXXXX',
   };
-  const ts = new Date(fields.issue_date);
+  const ts = new Date(fields.issue_date + 'T00:00:00');
   const formattedDate = isNaN(ts) ? fields.issue_date : ts.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   const namePos = ['left','center','right'].includes(custom.logo_position) ? custom.logo_position : 'center';
   const sigPos = ['left','center','right'].includes(custom.signature_position) ? custom.signature_position : 'center';

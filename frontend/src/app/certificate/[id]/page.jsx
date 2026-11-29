@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Nav, Footer } from '../../../components/Layout';
@@ -13,6 +13,8 @@ export default function CertificatePage() {
   const [record, setRecord] = useState(null);
   const [template, setTemplate] = useState(null);
   const [error, setError] = useState('');
+  const [downloading, setDownloading] = useState(false);
+  const certRef = useRef(null);
 
   useEffect(() => {
     async function load() {
@@ -31,8 +33,26 @@ export default function CertificatePage() {
     load();
   }, [id]);
 
-  if (error) return <><Nav /><main><div style={{padding:'60px',textAlign:'center'}}>{error}</div></main><Footer /></>;
-  if (!record) return <><Nav /><main><div style={{padding:'60px',textAlign:'center'}}>Loading…</div></main><Footer /></>;
+  async function downloadPng() {
+    setDownloading(true);
+    try {
+      const el = certRef.current;
+      if (!el) return;
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: null });
+      const link = document.createElement('a');
+      link.download = `blaze231-certificate-${id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (e) {
+      alert('PNG download failed. Please try Print instead.');
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  if (error) return <><Nav /><main><div className="verify-wrap"><div className="verify-card"><h2>Not found</h2><p>{error}</p><Link className="button button-primary" href="/templates">Browse templates</Link></div></div></main><Footer /></>;
+  if (!record) return <><Nav /><main><div style={{padding:'80px',textAlign:'center',color:'#647184'}}>Loading certificate…</div></main><Footer /></>;
 
   return (
     <>
@@ -46,17 +66,25 @@ export default function CertificatePage() {
               <p>Awarded to <strong>{record.recipient_name}</strong> by {record.organization_name}.</p>
             </div>
             <div className="issued-certificate-actions">
-              <button className="button button-outline" onClick={() => window.print()}>Print certificate</button>
+              <button className="button button-outline" onClick={() => window.print()}>Print</button>
+              <button className="button button-outline" onClick={downloadPng} disabled={downloading}>
+                {downloading ? 'Saving…' : 'Download PNG'}
+              </button>
               <a className="button button-primary" href={downloadUrl(id)} target="_blank" rel="noreferrer">Download PDF →</a>
             </div>
           </div>
           <div className="issued-certificate-canvas">
-            <div className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
-              {template ? <Certificate template={template} data={record} /> : <div style={{padding:'40px',textAlign:'center'}}>Loading preview…</div>}
+            <div ref={certRef} className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
+              {template
+                ? <Certificate template={template} data={record} custom={record.customization_data || {}} />
+                : <div style={{padding:'40px',textAlign:'center',color:'#647184'}}>Loading preview…</div>
+              }
             </div>
           </div>
           <p className="issued-certificate-back">
-            <Link href="/templates">← Create another certificate</Link> · <Link href={`/verify?id=${id}`}>Verify this certificate</Link>
+            <Link href="/templates">← Create another certificate</Link>
+            {' · '}
+            <Link href={`/verify?id=${id}`}>Verify this certificate</Link>
           </p>
         </div>
       </main>
