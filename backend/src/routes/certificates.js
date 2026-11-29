@@ -3,7 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const puppeteer = require('puppeteer');
+const htmlPdf = require('html-pdf-node');
 const QRCode = require('qrcode');
 const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
 const { renderCertificate, certificateStyle } = require('../lib/certificate');
@@ -133,7 +133,6 @@ router.get('/verify/:id', async (req, res) => {
 });
 
 router.get('/download/:id', async (req, res) => {
-  let browser;
   try {
     const { rows } = await pool.query(
       `SELECT c.*,t.template_code,t.orientation FROM certificates c INNER JOIN templates t ON t.id=c.template_id
@@ -165,17 +164,14 @@ router.get('/download/:id', async (req, res) => {
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     </style></head><body class="pdf-document">${markup}</body></html>`;
 
-    browser = await puppeteer.launch({ args: ['--no-sandbox','--disable-setuid-sandbox'] });
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'networkidle0' });
-    const pdf = await page.pdf({ format: 'A4', landscape: !isPortrait, printBackground: true });
-    await browser.close();
+    const file = { content: html };
+    const options = { format: 'A4', landscape: !isPortrait, printBackground: true, margin: { top:0, right:0, bottom:0, left:0 } };
+    const pdfBuffer = await htmlPdf.generatePdf(file, options);
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="blaze231-certificate-${record.certificate_id}.pdf"`);
-    res.send(pdf);
+    res.send(pdfBuffer);
   } catch (e) {
-    if (browser) await browser.close().catch(() => {});
     console.error(e);
     res.status(500).json({ error: 'PDF generation failed' });
   }
