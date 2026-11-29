@@ -1,6 +1,6 @@
 'use client';
 
-function certificateStyle(template, custom = {}) {
+function getCertStyle(template, custom = {}) {
   const colors = { ...template.colors };
   for (const key of ['background','border','heading','name','text','accent']) {
     if (custom[key] && /^#[0-9a-fA-F]{6}$/.test(custom[key])) colors[key] = custom[key];
@@ -9,7 +9,17 @@ function certificateStyle(template, custom = {}) {
   const font = validFonts.includes(custom.font) ? custom.font : template.font;
   const fontSize = Math.max(12, Math.min(22, parseInt(custom.font_size) || 15));
   const logoSize = Math.max(48, Math.min(150, parseInt(custom.logo_size) || 92));
-  return `--paper:${colors.background};--border:${colors.border};--heading:${colors.heading};--recipient:${colors.name};--ink:${colors.text};--accent:${colors.accent};--certificate-font:'${font}';--body-size:${fontSize}px;--logo-size:${logoSize}px`;
+  return {
+    '--paper': colors.background,
+    '--border': colors.border,
+    '--heading': colors.heading,
+    '--recipient': colors.name,
+    '--ink': colors.text,
+    '--accent': colors.accent,
+    '--certificate-font': `'${font}'`,
+    '--body-size': `${fontSize}px`,
+    '--logo-size': `${logoSize}px`,
+  };
 }
 
 export default function Certificate({ template, data = {}, custom = {}, logo = null, signature = null }) {
@@ -27,12 +37,11 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
   const formattedDate = isNaN(ts) ? fields.issue_date : ts.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   const namePos = ['left','center','right'].includes(custom.logo_position) ? custom.logo_position : 'center';
   const sigPos = ['left','center','right'].includes(custom.signature_position) ? custom.signature_position : 'center';
-  const style = certificateStyle(template, custom);
 
   return (
     <article
       className={`certificate orientation-${template.orientation} layout-${template.layout} style-family-${template.style_family} frame-${template.frame} ornament-${template.ornament}`}
-      style={{ cssText: style }}
+      style={getCertStyle(template, custom)}
       data-certificate
     >
       <div className="certificate-frame" aria-hidden="true" />
