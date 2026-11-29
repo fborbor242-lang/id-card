@@ -1,52 +1,102 @@
 # Blaze231 Certificate Generator
 
-A PHP 8.1+ and MySQL certificate generator by Blaze231 Technologies. It includes 65 distinct HTML/CSS certificate designs, including 15 wedding-themed templates, quick and custom creation, A4 PDF downloads, unique verification IDs and QR codes, and an administrator dashboard.
+A full-stack certificate generator built with Next.js (frontend) and Node.js/Express (backend), deployed on Vercel and Render. It includes 65 distinct HTML/CSS certificate designs, quick and custom creation, A4 PDF downloads, PNG exports, unique verification IDs, auto-generated QR codes, and an administrator dashboard.
 
-## Run with XAMPP
+## Live URLs
 
-1. Copy this project to `C:\xampp\htdocs\idcard` and start Apache and MySQL in the XAMPP Control Panel.
-2. Open `http://localhost/phpmyadmin`, import `database/blaze231_certificate_generator.sql`, and make sure MySQL is listening on port `3306`.
-3. In `C:\xampp\php\php.ini`, enable the bundled GD extension (`extension=gd`) and restart Apache. Dompdf needs GD to preserve and render uploaded PNG logos/signatures; JPEG uploads and certificates without images do not require it.
-4. Install Composer dependencies from this folder:
+- **Frontend**: https://fallah-francis.vercel.app
+- **API**: https://blaze231-api.onrender.com
 
-   ```powershell
-   C:\xampp\php\php.exe -d extension=zip C:\path\to\composer.phar install
-   ```
+## Architecture
 
-   The `-d extension=zip` option enables XAMPP's bundled ZIP extension for this command without changing the shared PHP configuration. If it is already enabled, `composer install` works directly. Dompdf creates the print-ready PDFs and chillerlan/php-qrcode creates their verification QR codes.
-5. Create the first administrator from PowerShell. The script prompts for any values not supplied as arguments:
+| Layer | Technology | Host |
+|---|---|---|
+| Frontend | Next.js 14 (App Router) | Vercel |
+| Backend API | Node.js + Express | Render (free) |
+| Database | PostgreSQL | Render (free) |
 
-   ```powershell
-   C:\xampp\php\php.exe .\bin\create-admin.php
-   ```
+## Features
 
-   Choose a strong password of at least 12 characters. Avoid supplying passwords as command-line arguments, where they may be recorded in shell history.
-6. To change an administrator's password, click **Reset password** on the sign-in page and enter the current password and a new password. If the current password is forgotten, reset it from PowerShell:
+- Browse 65 certificate designs across 6 collections including Wedding & Romance
+- Quick generate or fully customize colors, fonts, logo, and signature
+- Auto-generated unique certificate ID (e.g. `B231-AB12CD34EF`)
+- Auto-generated QR code on every certificate linking to the verification page
+- Download as A4 PDF or PNG
+- Verify any certificate by ID or by scanning the QR code at `/verify`
+- Administrator dashboard to manage certificates, templates, and user roles
 
-   ```powershell
-   C:\xampp\php\php.exe .\bin\create-admin.php reset
-   ```
+## Run Locally
 
-   The command only resets accounts with the `admin` role. Choose a password of at least 12 characters.
-7. Visit `http://localhost/idcard/`. The public certificate gallery becomes available after the database is imported; it seeds the 65 template records automatically the first time it connects.
+### Backend
+
+```bash
+cd backend
+cp .env.example .env
+# Fill in DATABASE_URL, SESSION_SECRET, FRONTEND_URL in .env
+npm install
+node src/index.js
+```
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env.local
+# Set NEXT_PUBLIC_API_URL=http://localhost:4000 in .env.local
+npm install
+npm run dev
+```
+
+## Deploy
+
+### Render (Backend + Database)
+
+1. Push to GitHub
+2. Go to https://render.com → New → Blueprint → connect `id-card` repo
+3. Render reads `render.yaml` and creates a free PostgreSQL DB and free web service
+4. Set `FRONTEND_URL` env var to your Vercel URL after frontend deploy
+
+### Vercel (Frontend)
+
+1. Go to https://vercel.com → New Project → import `id-card` repo
+2. Set Root Directory to `frontend`
+3. Add env var: `NEXT_PUBLIC_API_URL` = your Render API URL
+4. Deploy
+
+## Create First Admin
+
+Since the free Render plan has no shell access, use the one-time setup endpoint or add a temporary script. From a local machine with `DATABASE_URL` set:
+
+```bash
+cd backend
+node create-admin.js
+```
+
+## Certificate Verification
+
+Every issued certificate includes:
+- A unique **Certificate ID** (e.g. `B231-AB12CD34EF`)
+- A **QR code** that links directly to `https://fallah-francis.vercel.app/verify?id=B231-AB12CD34EF`
+
+Anyone can verify a certificate by:
+1. Visiting `/verify` and entering the certificate ID, or
+2. Scanning the QR code printed on the certificate
+
+## Security
+
+- Prepared PostgreSQL statements (no SQL injection)
+- bcrypt password hashing
+- Session hardening with `connect-pg-simple`
+- CSRF-safe API (credentials: include + CORS origin lock)
+- Role-based admin access
+- Image MIME and size validation on uploads
 
 ## Configuration
 
-The defaults target XAMPP (`127.0.0.1:3306`, database `blaze231_certificate_generator`, user `root`, empty password). Override `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the Apache/PHP environment for another setup. Set `APP_BASE_URL` to the public site URL when deploying under a nonstandard URL path, behind a proxy, or with a canonical hostname different from the request host. Set `APP_TIMEZONE` to the desired IANA timezone.
-
-Uploads are limited to 2 MB and validated as PNG/JPEG. Uploaded files are stored under `uploads/logos` and `uploads/signatures`; keep those folders writable by Apache. The included Apache rules prevent script execution in upload folders and direct browsing of internal application files.
-
-## Use
-
-- Browse or search the 65 designs at `templates.php`, including the Wedding and Romance collection; template availability is controlled in the administrator dashboard.
-- Choose **Quick generate** to preserve the original design or **Customize** to change colors, font, sizing, logo alignment, and signature alignment.
-- Complete the required recipient, certificate title, course/achievement, organization, issue date, and director/instructor fields. Logo and signature uploads are optional.
-- Generate an A4 portrait or landscape certificate. The generated page shows the original design with **Print certificate** and **Download PDF** actions; each issued record receives a unique ID and QR code linking to `verify.php`.
-- Verify an ID at `verify.php`. Only records stored in the database are shown, and administrators can revoke or restore verification status.
-- Sign in at `login.php` to search certificate records, manage verification and template availability, and manage account roles.
-
-## Security and operations
-
-The application uses prepared PDO statements, password hashing, session hardening, CSRF tokens, role checks, strict input validation, and image MIME/size checks. There is deliberately no public administrator registration; provision administrators with the CLI script. Back up the MySQL database and both upload directories together.
-
-Apache/PHP error details are written to the server error log. If PDF generation reports missing dependencies, run `composer install` from the project directory and confirm the `vendor` folder was created.
+| Variable | Description | Default |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string | — |
+| `SESSION_SECRET` | Express session secret | — |
+| `FRONTEND_URL` | Vercel frontend URL for QR codes and CORS | `http://localhost:3000` |
+| `NODE_ENV` | Set to `production` on Render | `development` |
+| `NEXT_PUBLIC_API_URL` | Render API URL for frontend | `http://localhost:4000` |

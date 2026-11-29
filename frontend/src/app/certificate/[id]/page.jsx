@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Nav, Footer } from '../../../components/Layout';
@@ -14,7 +14,6 @@ export default function CertificatePage() {
   const [template, setTemplate] = useState(null);
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
-  const certRef = useRef(null);
 
   useEffect(() => {
     async function load() {
@@ -36,16 +35,21 @@ export default function CertificatePage() {
   async function downloadPng() {
     setDownloading(true);
     try {
-      const el = certRef.current;
-      if (!el) return;
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: null });
+      // Server-side PNG via backend route — avoids html2canvas CSS/CORS limitations
+      const url = `${API}/api/certificates/png/${id}`;
+      const res = await fetch(url, { credentials: 'include' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Server PNG generation failed');
+      }
+      const blob = await res.blob();
       const link = document.createElement('a');
       link.download = `blaze231-certificate-${id}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.href = URL.createObjectURL(blob);
       link.click();
+      URL.revokeObjectURL(link.href);
     } catch (e) {
-      alert('PNG download failed. Please try Print instead.');
+      alert(`PNG download failed: ${e.message}`);
     } finally {
       setDownloading(false);
     }
@@ -74,7 +78,7 @@ export default function CertificatePage() {
             </div>
           </div>
           <div className="issued-certificate-canvas">
-            <div ref={certRef} className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
+            <div className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
               {template
                 ? <Certificate
                     template={template}
