@@ -42,7 +42,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-preview">
-            <div className="certificate-stage">
+            <div className="hero-preview-stage">
               <Certificate template={FEATURED_TEMPLATE} data={FEATURED_DATA} />
             </div>
             <div className="preview-caption"><strong>Thoughtfully designed to be treasured.</strong><span>01 / 65</span></div>
