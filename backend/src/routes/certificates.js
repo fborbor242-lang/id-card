@@ -124,14 +124,47 @@ router.post('/generate', upload.fields([{ name: 'logo', maxCount: 1 }, { name: '
 router.get('/verify/:id', async (req, res) => {
   try {
     const { rows } = await pool.query(
-      `SELECT c.certificate_id,c.recipient_name,c.certificate_title,c.organization_name,c.issue_date,c.verification_status,c.qr_code,t.template_name
-       FROM certificates c INNER JOIN templates t ON t.id=c.template_id
-       WHERE c.certificate_id=$1 LIMIT 1`,
+      `SELECT c.certificate_id, c.recipient_name, c.certificate_title, c.organization_name,
+              c.course_name, c.description, c.issue_date, c.director_name,
+              c.verification_status, c.qr_code, c.logo_path, c.signature_path,
+              c.customization_data, t.template_name, t.template_code, t.orientation
+       FROM certificates c INNER JOIN templates t ON t.id = c.template_id
+       WHERE c.certificate_id = $1 LIMIT 1`,
       [req.params.id.toUpperCase()]
     );
     if (!rows[0]) return res.status(404).json({ error: 'Certificate not found' });
-    res.json(rows[0]);
+
+    const cert = rows[0];
+
+    // Format date as YYYY-MM-DD regardless of how Postgres returns it
+    if (cert.issue_date) {
+      const d = new Date(cert.issue_date);
+      if (!isNaN(d)) {
+        cert.issue_date = d.toISOString().slice(0, 10);
+      }
+    }
+
+    // Convert logo/signature to data URIs so the browser can render them
+    if (cert.logo_path) {
+      const p = path.join(__dirname, '../../', cert.logo_path);
+      if (fs.existsSync(p)) {
+        const mime = cert.logo_path.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        cert.logo_data = fileToDataUri(p, mime);
+      }
+      delete cert.logo_path;
+    }
+    if (cert.signature_path) {
+      const p = path.join(__dirname, '../../', cert.signature_path);
+      if (fs.existsSync(p)) {
+        const mime = cert.signature_path.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        cert.signature_data = fileToDataUri(p, mime);
+      }
+      delete cert.signature_path;
+    }
+
+    res.json(cert);
   } catch (e) {
+    console.error(e);
     res.status(500).json({ error: 'Verification unavailable' });
   }
 });
@@ -162,10 +195,17 @@ router.get('/download/:id', async (req, res) => {
 
     const markup = renderCertificate(template, record, custom, renderOptions);
     const isPortrait = template.orientation === 'portrait';
+    const qrStyle = isPortrait
+      ? 'position:absolute;bottom:12mm;right:10mm;width:20mm;height:20mm;z-index:10'
+      : 'position:absolute;bottom:7mm;right:7mm;width:18mm;height:18mm;z-index:10';
     const qrHtml = record.qr_code
-      ? `<img src="${record.qr_code}" style="position:absolute;bottom:8mm;right:8mm;width:22mm;height:22mm;z-index:10" alt="Verify QR">`
+      ? `<img src="${record.qr_code}" style="${qrStyle}" alt="Verify QR">`
       : '';
-    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CERT_CSS}
+    // Extra CSS: nudge id-block left so QR doesn't overlap it
+    const qrNudgeCss = record.qr_code
+      ? `.pdf-document .certificate-id-block { padding-right: ${isPortrait ? '22mm' : '20mm'}; }`
+      : '';
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CERT_CSS}${qrNudgeCss}
       .pdf-document .certificate{position:absolute;top:0;left:0;width:${isPortrait?'210mm':'297mm'};height:${isPortrait?'297mm':'210mm'};margin:0;aspect-ratio:auto;padding:${isPortrait?'17mm':'12mm'};overflow:hidden}
       @page{size:A4 ${isPortrait?'portrait':'landscape'};margin:0}
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}

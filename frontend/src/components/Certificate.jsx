@@ -33,8 +33,18 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
     director_name: data.director_name || 'Director or Instructor',
     certificate_id: data.certificate_id || 'B231-XXXXXXXXXX',
   };
-  const ts = new Date(fields.issue_date + 'T00:00:00');
-  const formattedDate = isNaN(ts) ? fields.issue_date : ts.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  // Normalize date — handle both YYYY-MM-DD and full ISO strings from the API
+  const rawDate = fields.issue_date;
+  const dateStr = rawDate && rawDate.length > 10 ? rawDate.slice(0, 10) : rawDate;
+  const ts = new Date(dateStr + 'T00:00:00');
+  const formattedDate = !isNaN(ts) ? ts.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : rawDate;
+
+  // Use data URIs from API if direct props not provided
+  const resolvedLogo = logo || data.logo_data || null;
+  const resolvedSignature = signature || data.signature_data || null;
+  const resolvedQr = qrCode || data.qr_code || null;
+
   const namePos = ['left','center','right'].includes(custom.logo_position) ? custom.logo_position : 'center';
   const sigPos = ['left','center','right'].includes(custom.signature_position) ? custom.signature_position : 'center';
 
@@ -48,7 +58,7 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
       <div className="certificate-spark" aria-hidden="true">✦</div>
       <div className="certificate-inner">
         <header className="certificate-header">
-          {logo && <img className={`certificate-logo logo-position-${namePos}`} alt="Organization logo" src={logo} />}
+          {resolvedLogo && <img className={`certificate-logo logo-position-${namePos}`} alt="Organization logo" src={resolvedLogo} />}
           <p className="certificate-organization" data-cert-organization>{fields.organization_name}</p>
           <p className="certificate-eyebrow">PROUDLY PRESENTS</p>
         </header>
@@ -66,24 +76,24 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
             <span data-cert-date>{formattedDate}</span>
           </div>
           <div className={`certificate-signature-block signature-position-${sigPos}`}>
-            {signature && <img className="certificate-signature" alt="Authorized signature" src={signature} />}
+            {resolvedSignature && <img className="certificate-signature" alt="Authorized signature" src={resolvedSignature} />}
             <span className="signature-line" />
             <span className="certificate-director" data-cert-director>{fields.director_name}</span>
             <span className="certificate-detail-label">DIRECTOR / INSTRUCTOR</span>
           </div>
-          <div className="certificate-id-block">
+          <div className="certificate-id-block" style={resolvedQr ? { paddingRight: '10%' } : {}}>
             <span className="certificate-detail-label">CERTIFICATE ID</span>
             <span data-cert-id>{fields.certificate_id}</span>
+            {resolvedQr && (
+              <img
+                src={resolvedQr}
+                alt="Scan to verify"
+                style={{ width: '28%', maxWidth: 56, minWidth: 32, marginTop: '0.4em' }}
+              />
+            )}
           </div>
         </footer>
       </div>
-      {qrCode && (
-        <img
-          src={qrCode}
-          alt="Scan to verify"
-          style={{ position:'absolute', bottom:'3%', right:'3%', width:'8%', minWidth:40, maxWidth:80, zIndex:10 }}
-        />
-      )}
     </article>
   );
 }

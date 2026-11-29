@@ -24,7 +24,7 @@ export default function CertificatePage() {
         if (!res.ok) throw new Error(cert.error);
         setRecord(cert);
         const templates = await getTemplates();
-        const t = templates.find(t => t.name === cert.template_name);
+        const t = templates.find(t => t.code === cert.template_code) || templates.find(t => t.name === cert.template_name);
         setTemplate(t || null);
       } catch (e) {
         setError(e.message);
@@ -76,7 +76,11 @@ export default function CertificatePage() {
           <div className="issued-certificate-canvas">
             <div ref={certRef} className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
               {template
-                ? <Certificate template={template} data={record} custom={record.customization_data || {}} qrCode={record.qr_code} />
+                ? <Certificate
+                    template={template}
+                    data={record}
+                    custom={record.customization_data ? (typeof record.customization_data === 'string' ? JSON.parse(record.customization_data) : record.customization_data) : {}}
+                  />
                 : <div style={{padding:'40px',textAlign:'center',color:'#647184'}}>Loading preview…</div>
               }
             </div>
