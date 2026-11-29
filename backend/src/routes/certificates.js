@@ -1,4 +1,5 @@
 const express = require('express');
+const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
@@ -7,6 +8,67 @@ const htmlPdf = require('html-pdf-node');
 const QRCode = require('qrcode');
 const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
 const { renderCertificate, certificateStyle } = require('../lib/certificate');
+
+// ---------------------------------------------------------------------------
+// Shared Chrome launcher — works on Render (system Chromium) and locally
+// ---------------------------------------------------------------------------
+async function getBrowser() {
+  // Candidate executable paths in priority order
+  const candidates = [
+    process.env.PUPPETEER_EXECUTABLE_PATH,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/google-chrome',
+    '/snap/bin/chromium',
+  ].filter(Boolean);
+
+  let executablePath = null;
+  for (const c of candidates) {
+    if (fs.existsSync(c)) { executablePath = c; break; }
+  }
+
+  // If no system Chrome found, fall back to html-pdf-node's bundled puppeteer
+  let puppeteer;
+  if (!executablePath) {
+    try {
+      const hpnDir = path.dirname(require.resolve('html-pdf-node/package.json'));
+      puppeteer = require(path.join(hpnDir, 'node_modules', 'puppeteer'));
+      executablePath = puppeteer.executablePath();
+    } catch (_) {
+      try {
+        puppeteer = require('puppeteer');
+        executablePath = puppeteer.executablePath();
+      } catch (__) { /* will throw below */ }
+    }
+  } else {
+    // Use puppeteer-core if available, otherwise html-pdf-node's puppeteer
+    try {
+      const hpnDir = path.dirname(require.resolve('html-pdf-node/package.json'));
+      puppeteer = require(path.join(hpnDir, 'node_modules', 'puppeteer'));
+    } catch (_) {
+      try { puppeteer = require('puppeteer'); } catch (__) { /* fall through */ }
+    }
+  }
+
+  if (!executablePath || !puppeteer) {
+    throw new Error(
+      'No Chromium/Chrome binary found. Set PUPPETEER_EXECUTABLE_PATH or install chromium.'
+    );
+  }
+
+  return puppeteer.launch({
+    executablePath,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--single-process',
+    ],
+    headless: true,
+  });
+}
 
 const upload = multer({
   dest: path.join(__dirname, '../../uploads/tmp'),
@@ -275,7 +337,7 @@ html,body{margin:0;padding:0;width:${W};height:${H};overflow:hidden;background:#
       landscape: !isPortrait,
       printBackground: true,
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process'],
     };
     const pdfBuffer = await htmlPdf.generatePdf(file, pdfOptions);
 
@@ -378,20 +440,8 @@ html,body{margin:0;padding:0;width:${PW}px;height:${PH}px;overflow:hidden;backgr
 </style></head>
 <body class="pdf-document" style="position:relative">${markup}${qrHtml}</body></html>`;
 
-    // Reuse html-pdf-node's bundled puppeteer for screenshot
-    let puppeteer;
-    try {
-      const hpnDir = path.dirname(require.resolve('html-pdf-node/package.json'));
-      puppeteer = require(path.join(hpnDir, 'node_modules', 'puppeteer'));
-    } catch (_) {
-      try { puppeteer = require('puppeteer'); } catch (__) {
-        throw new Error('puppeteer unavailable — cannot generate PNG');
-      }
-    }
-
-    const browser = await puppeteer.launch({
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-    });
+    // Use shared browser launcher that finds system Chrome or html-pdf-node's bundled Chrome
+    const browser = await getBrowser();
     const pg = await browser.newPage();
     await pg.setViewport({ width: PW, height: PH, deviceScaleFactor: 1 });
     await pg.setContent(html, { waitUntil: 'networkidle0' });
