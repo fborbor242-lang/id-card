@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Nav, Footer, Flash } from '../../../components/Layout';
@@ -10,7 +10,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 const FONTS = ['Georgia','Arial','Times New Roman','Trebuchet MS','Palatino Linotype'];
 const today = new Date().toISOString().slice(0,10);
 
-export default function Create() {
+function CreateContent() {
   const { id } = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -131,5 +131,13 @@ export default function Create() {
       </main>
       <Footer />
     </>
+  );
+}
+
+export default function Create() {
+  return (
+    <Suspense fallback={<><Nav /><main><div style={{padding:'60px',textAlign:'center'}}>Loading…</div></main><Footer /></>}>
+      <CreateContent />
+    </Suspense>
   );
 }
