@@ -35,9 +35,7 @@ export default function CertificatePage() {
   async function downloadPng() {
     setDownloading(true);
     try {
-      // Server-side PNG via backend route — avoids html2canvas CSS/CORS limitations
-      const url = `${API}/api/certificates/png/${id}`;
-      const res = await fetch(url, { credentials: 'include' });
+      const res = await fetch(`${API}/api/certificates/png/${id}`, { credentials: 'include' });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || 'Server PNG generation failed');

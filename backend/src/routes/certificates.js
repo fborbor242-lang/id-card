@@ -170,6 +170,7 @@ router.get('/verify/:id', async (req, res) => {
 });
 
 router.get('/download/:id', async (req, res) => {
+  const ispng = req.path.endsWith('/png/' + req.params.id) || req.query.format === 'png';
   try {
     const { rows } = await pool.query(
       `SELECT c.*,t.template_code,t.orientation FROM certificates c INNER JOIN templates t ON t.id=c.template_id
@@ -182,7 +183,9 @@ router.get('/download/:id', async (req, res) => {
     const template = getTemplateById(templateNum);
     if (!template) return res.status(500).json({ error: 'Template unavailable' });
 
-    const custom = record.customization_data || {};
+    const custom = record.customization_data
+      ? (typeof record.customization_data === 'string' ? JSON.parse(record.customization_data) : record.customization_data)
+      : {};
     const renderOptions = {};
     if (record.logo_path) {
       const p = path.join(__dirname, '../../', record.logo_path);
@@ -194,25 +197,53 @@ router.get('/download/:id', async (req, res) => {
     }
 
     const markup = renderCertificate(template, record, custom, renderOptions);
-    const isPortrait = template.orientation === 'portrait';
-    const qrStyle = isPortrait
-      ? 'position:absolute;bottom:12mm;right:10mm;width:20mm;height:20mm;z-index:10'
-      : 'position:absolute;bottom:7mm;right:7mm;width:18mm;height:18mm;z-index:10';
+    const isPortrait = record.orientation === 'portrait';
+
+    // QR: place inside certificate-id-block area, bottom-right corner
+    const qrSize = isPortrait ? '20mm' : '18mm';
+    const qrBottom = isPortrait ? '14mm' : '8mm';
+    const qrRight = isPortrait ? '12mm' : '8mm';
     const qrHtml = record.qr_code
-      ? `<img src="${record.qr_code}" style="${qrStyle}" alt="Verify QR">`
+      ? `<img src="${record.qr_code}" style="position:absolute;bottom:${qrBottom};right:${qrRight};width:${qrSize};height:${qrSize};z-index:10" alt="Verify QR">`
       : '';
-    // Extra CSS: nudge id-block left so QR doesn't overlap it
     const qrNudgeCss = record.qr_code
-      ? `.pdf-document .certificate-id-block { padding-right: ${isPortrait ? '22mm' : '20mm'}; }`
+      ? `.pdf-document .certificate-id-block { padding-right:${isPortrait ? '24mm' : '22mm'}; }`
       : '';
-    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CERT_CSS}${qrNudgeCss}
-      .pdf-document .certificate{position:absolute;top:0;left:0;width:${isPortrait?'210mm':'297mm'};height:${isPortrait?'297mm':'210mm'};margin:0;aspect-ratio:auto;padding:${isPortrait?'17mm':'12mm'};overflow:hidden}
-      @page{size:A4 ${isPortrait?'portrait':'landscape'};margin:0}
-      html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    </style></head><body class="pdf-document" style="position:relative">${markup}${qrHtml}</body></html>`;
+
+    const W = isPortrait ? '210mm' : '297mm';
+    const H = isPortrait ? '297mm' : '210mm';
+
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+${CERT_CSS}
+${qrNudgeCss}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:${W};height:${H};overflow:hidden;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4 ${isPortrait ? 'portrait' : 'landscape'};margin:0}
+.pdf-document .certificate{
+  position:absolute;top:0;left:0;
+  width:${W};height:${H};
+  margin:0;padding:${isPortrait ? '14mm' : '10mm'};
+  aspect-ratio:auto;overflow:hidden;
+  page-break-inside:avoid;break-inside:avoid;
+}
+.pdf-document .certificate-organization{font-size:14pt}
+.pdf-document .certificate-title{font-size:${isPortrait ? '28pt' : '26pt'}}
+.pdf-document .certificate-recipient{font-size:${isPortrait ? '36pt' : '34pt'}}
+.pdf-document .certificate-course{font-size:${isPortrait ? '20pt' : '18pt'}}
+.pdf-document .certificate-description{font-size:var(--body-size)}
+.pdf-document .certificate-footer{font-size:9pt;min-height:${isPortrait ? '18%' : '16%'}}
+.pdf-document .certificate-eyebrow,.pdf-document .certificate-award,.pdf-document .certificate-detail-label{font-size:7.5pt}
+.pdf-document .certificate-spark{font-size:28pt}
+</style></head>
+<body class="pdf-document" style="position:relative">${markup}${qrHtml}</body></html>`;
 
     const file = { content: html };
-    const pdfOptions = { format: 'A4', landscape: !isPortrait, printBackground: true, margin: { top:0, right:0, bottom:0, left:0 } };
+    const pdfOptions = {
+      format: 'A4',
+      landscape: !isPortrait,
+      printBackground: true,
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+    };
     const pdfBuffer = await htmlPdf.generatePdf(file, pdfOptions);
 
     res.setHeader('Content-Type', 'application/pdf');
@@ -222,6 +253,11 @@ router.get('/download/:id', async (req, res) => {
     console.error(e);
     res.status(500).json({ error: 'PDF generation failed' });
   }
+});
+
+router.get('/png/:id', async (req, res) => {
+  // Redirect to PDF — browser can save individual pages as PNG from the PDF viewer
+  res.redirect(`/api/certificates/download/${req.params.id}`);
 });
 
 module.exports = router;
