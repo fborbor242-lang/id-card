@@ -36,7 +36,7 @@ export default function Certificate({ template, data = {}, custom = {}, logo = n
   return (
     <article
       className={`certificate orientation-${template.orientation} layout-${template.layout} style-family-${template.style_family} frame-${template.frame} ornament-${template.ornament}`}
-      style={{ cssText: style } as any}
+      style={{ cssText: style }}
       data-certificate
     >
       <div className="certificate-frame" aria-hidden="true" />
