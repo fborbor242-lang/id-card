@@ -146,17 +146,17 @@ router.get('/download/:id', async (req, res) => {
     if (!template) return res.status(500).json({ error: 'Template unavailable' });
 
     const custom = record.customization_data || {};
-    const options = {};
+    const renderOptions = {};
     if (record.logo_path) {
       const p = path.join(__dirname, '../../', record.logo_path);
-      if (fs.existsSync(p)) options.logo_data = fileToDataUri(p, record.logo_path.endsWith('.png') ? 'image/png' : 'image/jpeg');
+      if (fs.existsSync(p)) renderOptions.logo_data = fileToDataUri(p, record.logo_path.endsWith('.png') ? 'image/png' : 'image/jpeg');
     }
     if (record.signature_path) {
       const p = path.join(__dirname, '../../', record.signature_path);
-      if (fs.existsSync(p)) options.signature_data = fileToDataUri(p, record.signature_path.endsWith('.png') ? 'image/png' : 'image/jpeg');
+      if (fs.existsSync(p)) renderOptions.signature_data = fileToDataUri(p, record.signature_path.endsWith('.png') ? 'image/png' : 'image/jpeg');
     }
 
-    const markup = renderCertificate(template, record, custom, options);
+    const markup = renderCertificate(template, record, custom, renderOptions);
     const isPortrait = template.orientation === 'portrait';
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CERT_CSS}
       .pdf-document .certificate{position:absolute;top:0;left:0;width:${isPortrait?'210mm':'297mm'};height:${isPortrait?'297mm':'210mm'};margin:0;aspect-ratio:auto;padding:${isPortrait?'17mm':'12mm'};overflow:hidden}
@@ -165,8 +165,8 @@ router.get('/download/:id', async (req, res) => {
     </style></head><body class="pdf-document">${markup}</body></html>`;
 
     const file = { content: html };
-    const options = { format: 'A4', landscape: !isPortrait, printBackground: true, margin: { top:0, right:0, bottom:0, left:0 } };
-    const pdfBuffer = await htmlPdf.generatePdf(file, options);
+    const pdfOptions = { format: 'A4', landscape: !isPortrait, printBackground: true, margin: { top:0, right:0, bottom:0, left:0 } };
+    const pdfBuffer = await htmlPdf.generatePdf(file, pdfOptions);
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="blaze231-certificate-${record.certificate_id}.pdf"`);
