@@ -1,0 +1,184 @@
+const express = require('express');
+const router = express.Router();
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const puppeteer = require('puppeteer');
+const QRCode = require('qrcode');
+const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
+const { renderCertificate, certificateStyle } = require('../lib/certificate');
+
+const upload = multer({
+  dest: path.join(__dirname, '../../uploads/tmp'),
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter(req, file, cb) {
+    cb(null, ['image/png','image/jpeg'].includes(file.mimetype));
+  },
+});
+
+const CERT_CSS = fs.readFileSync(path.join(__dirname, '../../public/certificate.css'), 'utf8');
+
+function generateId() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let id = 'B231-';
+  for (let i = 0; i < 10; i++) id += chars[Math.floor(Math.random() * chars.length)];
+  return id;
+}
+
+function fileToDataUri(filePath, mimetype) {
+  const data = fs.readFileSync(filePath);
+  return `data:${mimetype};base64,${data.toString('base64')}`;
+}
+
+router.post('/generate', upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'signature', maxCount: 1 }]), async (req, res) => {
+  const savedFiles = [];
+  try {
+    const templateId = parseInt(req.body.template_id);
+    const template = getTemplateById(templateId);
+    if (!template) return res.status(400).json({ error: 'Invalid template' });
+
+    const required = ['recipient_name','certificate_title','course_name','organization_name','director_name'];
+    for (const f of required) {
+      if (!req.body[f]?.trim()) return res.status(400).json({ error: `${f} is required` });
+    }
+
+    const data = {};
+    for (const f of required) {
+      const val = req.body[f].trim();
+      if (val.length > 180) return res.status(400).json({ error: `${f} is too long` });
+      data[f] = val;
+    }
+    data.description = (req.body.description || '').trim().slice(0, 1000);
+
+    const issueDate = req.body.issue_date;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(issueDate)) return res.status(400).json({ error: 'Invalid issue date' });
+    data.issue_date = issueDate;
+
+    let custom = {};
+    if (req.body.mode === 'custom') {
+      const colors = ['background','border','heading','name','text','accent'];
+      for (const c of colors) {
+        const val = req.body[`custom_${c}`] || '';
+        if (!/^#[0-9a-fA-F]{6}$/.test(val)) return res.status(400).json({ error: `Invalid color for ${c}` });
+        custom[c] = val;
+      }
+      custom.font = req.body.custom_font || 'Georgia';
+      custom.font_size = parseInt(req.body.custom_font_size) || 15;
+      custom.logo_size = parseInt(req.body.custom_logo_size) || 92;
+      custom.logo_position = req.body.custom_logo_position || 'center';
+      custom.signature_position = req.body.custom_signature_position || 'center';
+    }
+
+    let certId = (req.body.certificate_id || '').trim().toUpperCase();
+    if (certId && !/^[A-Z0-9-]{4,24}$/.test(certId)) return res.status(400).json({ error: 'Invalid certificate ID format' });
+    if (!certId) certId = generateId();
+
+    const { rows: tRows } = await pool.query('SELECT id FROM templates WHERE template_code=$1 AND is_active=TRUE', [template.code]);
+    if (!tRows[0]) return res.status(400).json({ error: 'Template unavailable' });
+
+    const uploadsDir = path.join(__dirname, '../../uploads');
+    const logosDir = path.join(uploadsDir, 'logos');
+    const sigsDir = path.join(uploadsDir, 'signatures');
+    fs.mkdirSync(logosDir, { recursive: true });
+    fs.mkdirSync(sigsDir, { recursive: true });
+
+    if (req.files?.logo?.[0]) {
+      const f = req.files.logo[0];
+      const ext = f.mimetype === 'image/png' ? 'png' : 'jpg';
+      const dest = path.join(logosDir, `${f.filename}.${ext}`);
+      fs.renameSync(f.path, dest);
+      data.logo_path = `uploads/logos/${f.filename}.${ext}`;
+      savedFiles.push(dest);
+    }
+    if (req.files?.signature?.[0]) {
+      const f = req.files.signature[0];
+      const ext = f.mimetype === 'image/png' ? 'png' : 'jpg';
+      const dest = path.join(sigsDir, `${f.filename}.${ext}`);
+      fs.renameSync(f.path, dest);
+      data.signature_path = `uploads/signatures/${f.filename}.${ext}`;
+      savedFiles.push(dest);
+    }
+
+    await pool.query(
+      `INSERT INTO certificates (certificate_id,recipient_name,certificate_title,course_name,organization_name,description,issue_date,director_name,template_id,logo_path,signature_path,customization_data)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      [certId, data.recipient_name, data.certificate_title, data.course_name, data.organization_name,
+       data.description, data.issue_date, data.director_name, tRows[0].id,
+       data.logo_path || null, data.signature_path || null,
+       Object.keys(custom).length ? JSON.stringify(custom) : null]
+    );
+
+    res.json({ certificate_id: certId });
+  } catch (e) {
+    savedFiles.forEach(f => { try { fs.unlinkSync(f); } catch {} });
+    if (e.code === '23505') return res.status(409).json({ error: 'Certificate ID already in use' });
+    console.error(e);
+    res.status(500).json({ error: 'Failed to generate certificate' });
+  }
+});
+
+router.get('/verify/:id', async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT c.certificate_id,c.recipient_name,c.certificate_title,c.organization_name,c.issue_date,c.verification_status,t.template_name
+       FROM certificates c INNER JOIN templates t ON t.id=c.template_id
+       WHERE c.certificate_id=$1 LIMIT 1`,
+      [req.params.id.toUpperCase()]
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'Certificate not found' });
+    res.json(rows[0]);
+  } catch (e) {
+    res.status(500).json({ error: 'Verification unavailable' });
+  }
+});
+
+router.get('/download/:id', async (req, res) => {
+  let browser;
+  try {
+    const { rows } = await pool.query(
+      `SELECT c.*,t.template_code,t.orientation FROM certificates c INNER JOIN templates t ON t.id=c.template_id
+       WHERE c.certificate_id=$1 AND c.verification_status='verified' LIMIT 1`,
+      [req.params.id.toUpperCase()]
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'Certificate not found' });
+    const record = rows[0];
+    const templateNum = parseInt(record.template_code.replace('template-',''));
+    const template = getTemplateById(templateNum);
+    if (!template) return res.status(500).json({ error: 'Template unavailable' });
+
+    const custom = record.customization_data || {};
+    const options = {};
+    if (record.logo_path) {
+      const p = path.join(__dirname, '../../', record.logo_path);
+      if (fs.existsSync(p)) options.logo_data = fileToDataUri(p, record.logo_path.endsWith('.png') ? 'image/png' : 'image/jpeg');
+    }
+    if (record.signature_path) {
+      const p = path.join(__dirname, '../../', record.signature_path);
+      if (fs.existsSync(p)) options.signature_data = fileToDataUri(p, record.signature_path.endsWith('.png') ? 'image/png' : 'image/jpeg');
+    }
+
+    const markup = renderCertificate(template, record, custom, options);
+    const isPortrait = template.orientation === 'portrait';
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CERT_CSS}
+      .pdf-document .certificate{position:absolute;top:0;left:0;width:${isPortrait?'210mm':'297mm'};height:${isPortrait?'297mm':'210mm'};margin:0;aspect-ratio:auto;padding:${isPortrait?'17mm':'12mm'};overflow:hidden}
+      @page{size:A4 ${isPortrait?'portrait':'landscape'};margin:0}
+      html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    </style></head><body class="pdf-document">${markup}</body></html>`;
+
+    browser = await puppeteer.launch({ args: ['--no-sandbox','--disable-setuid-sandbox'] });
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+    const pdf = await page.pdf({ format: 'A4', landscape: !isPortrait, printBackground: true });
+    await browser.close();
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="blaze231-certificate-${record.certificate_id}.pdf"`);
+    res.send(pdf);
+  } catch (e) {
+    if (browser) await browser.close().catch(() => {});
+    console.error(e);
+    res.status(500).json({ error: 'PDF generation failed' });
+  }
+});
+
+module.exports = router;

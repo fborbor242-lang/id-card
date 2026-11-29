@@ -1,0 +1,133 @@
+.certificate {
+    --paper: #fffdf7;
+    --border: #b48a3c;
+    --heading: #162744;
+    --recipient: #162744;
+    --ink: #263750;
+    --accent: #c19a55;
+    --certificate-font: Georgia;
+    --body-size: 15px;
+    --logo-size: 92px;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: 297 / 210;
+    overflow: hidden;
+    padding: 4.2%;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: var(--certificate-font), Georgia, serif;
+    line-height: 1.3;
+    isolation: isolate;
+}
+
+.certificate * { box-sizing: border-box; }
+.certificate.orientation-portrait { aspect-ratio: 210 / 297; padding: 7%; }
+.certificate::before,
+.certificate::after,
+.certificate-frame::before,
+.certificate-frame::after { position: absolute; content: ""; pointer-events: none; }
+.certificate::before { inset: 2.4%; border: 1px solid var(--border); z-index: -1; }
+.certificate::after { inset: 3%; border: 1px solid color-mix(in srgb, var(--border) 35%, transparent); z-index: -1; }
+.certificate-frame { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.certificate-frame::before { inset: 5.2%; border: 1px solid color-mix(in srgb, var(--border) 42%, transparent); }
+.certificate-frame::after { inset: 0; background: radial-gradient(circle at 0 0, var(--accent) 0 2px, transparent 3px), radial-gradient(circle at 100% 0, var(--accent) 0 2px, transparent 3px), radial-gradient(circle at 0 100%, var(--accent) 0 2px, transparent 3px), radial-gradient(circle at 100% 100%, var(--accent) 0 2px, transparent 3px); }
+.certificate-inner { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; text-align: center; }
+.certificate-header { min-height: 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .22em; }
+.certificate-logo { width: var(--logo-size); height: var(--logo-size); object-fit: contain; margin: 0 auto .25em; }
+.certificate-organization { max-width: 90%; overflow-wrap: anywhere; margin: 0; color: var(--heading); font-size: clamp(9px, 1.4vw, 22px); font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.certificate-eyebrow,.certificate-award,.certificate-detail-label { margin: 0; color: var(--border); font-family: Arial, sans-serif; font-size: clamp(6px, .7vw, 11px); font-weight: 700; letter-spacing: .2em; }
+.certificate-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5% 5%; }
+.certificate-title { max-width: 92%; overflow-wrap: anywhere; margin: 0 0 .45em; color: var(--heading); font-size: clamp(18px, 3.2vw, 52px); font-weight: 500; line-height: 1.08; }
+.certificate-award { color: var(--ink); }
+.certificate-recipient { max-width: 100%; overflow-wrap: anywhere; margin: .16em 0; color: var(--recipient); font-size: clamp(22px, 4vw, 64px); font-weight: 500; line-height: 1.08; }
+.recipient-rule { width: min(36%, 240px); height: 1px; margin: .4em auto .55em; background: var(--accent); }
+.certificate-course { max-width: 92%; overflow-wrap: anywhere; margin: .1em 0; color: var(--heading); font-size: clamp(13px, 2vw, 30px); font-weight: 700; }
+.certificate-description { max-width: 78%; margin: .55em auto 0; font-family: Arial, sans-serif; font-size: var(--body-size); line-height: 1.45; }
+.certificate-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 3%; min-height: 15%; font-family: Arial, sans-serif; font-size: clamp(7px, .85vw, 13px); }
+.certificate-date-block,.certificate-id-block,.certificate-signature-block { display: flex; flex: 1; flex-direction: column; align-items: center; gap: .28em; }
+.certificate-date-block { align-items: flex-start; }
+.certificate-id-block { align-items: flex-end; overflow-wrap: anywhere; }
+.certificate-detail-label { color: var(--border); font-size: clamp(5px, .56vw, 9px); letter-spacing: .12em; }
+.certificate-signature { width: min(100%, 150px); height: 42px; object-fit: contain; }
+.signature-line { display: block; width: 75%; border-top: 1px solid var(--border); }
+.certificate-director { max-width: 100%; overflow-wrap: anywhere; color: var(--heading); font-weight: 700; }
+.certificate-spark { position: absolute; z-index: 0; top: 8%; right: 9%; color: var(--accent); font-size: clamp(18px, 3vw, 42px); opacity: .8; }
+
+.frame-double::before { border-width: 3px; }
+.frame-corners .certificate-frame::before { inset: 4%; border: 0; background: linear-gradient(var(--border),var(--border)) left top/18% 2px no-repeat,linear-gradient(var(--border),var(--border)) left top/2px 18% no-repeat,linear-gradient(var(--border),var(--border)) right top/18% 2px no-repeat,linear-gradient(var(--border),var(--border)) right top/2px 18% no-repeat,linear-gradient(var(--border),var(--border)) left bottom/18% 2px no-repeat,linear-gradient(var(--border),var(--border)) left bottom/2px 18% no-repeat,linear-gradient(var(--border),var(--border)) right bottom/18% 2px no-repeat,linear-gradient(var(--border),var(--border)) right bottom/2px 18% no-repeat; }
+.frame-stripe::before { inset: 0; border: 0; border-top: 8px solid var(--border); border-bottom: 8px solid var(--border); }
+.frame-stripe::after { inset: 12px 0; border: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+.frame-inset::before { inset: 5%; border: 4px double var(--border); }
+.frame-inset::after { inset: 6%; border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.frame-minimal::before { inset: 1.5%; border: 0; border-left: 6px solid var(--border); border-right: 6px solid var(--border); }
+.frame-minimal::after { inset: 1.5%; border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+.ornament-rays .certificate-spark { text-shadow: -2em 1.5em 0 color-mix(in srgb, var(--accent) 38%, transparent), -3em 3em 0 color-mix(in srgb, var(--accent) 25%, transparent); }
+.ornament-rosette .certificate-spark,.ornament-medallion .certificate-spark { top: 7%; right: 8%; width: 1.8em; height: 1.8em; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; }
+.ornament-diamond .certificate-spark { transform: rotate(45deg); }
+.ornament-stars .certificate-spark { letter-spacing: .18em; }
+.ornament-ribbon .certificate-spark { padding: .3em; border-bottom: 2px solid var(--border); }
+.ornament-arch::before { border-radius: 50% 50% 0 0 / 18% 18% 0 0; }
+.ornament-dots .certificate-frame::after { background-size: 16px 16px; }
+.ornament-lines .recipient-rule { height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+
+.layout-sidebar { background: linear-gradient(90deg, color-mix(in srgb, var(--border) 13%, var(--paper)) 0 18%, var(--paper) 18%); }
+.layout-sidebar .certificate-inner { padding-left: 14%; }
+.layout-sidebar .certificate-header { align-items: flex-start; text-align: left; }
+.layout-sidebar .certificate-logo { margin-left: 0; }
+.layout-top-band { background: linear-gradient(var(--heading) 0 23%, var(--paper) 23%); }
+.layout-top-band .certificate-organization,.layout-top-band .certificate-eyebrow { color: var(--paper); }
+.layout-split .certificate-inner { display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: 18% 1fr 18%; }
+.layout-split .certificate-header { grid-column: 1; grid-row: 1 / 4; border-right: 1px solid var(--border); padding-right: 8%; }
+.layout-split .certificate-main { grid-column: 2; grid-row: 1 / 3; }
+.layout-split .certificate-footer { grid-column: 2; grid-row: 3; }
+.layout-arch { background-image: radial-gradient(ellipse at 50% -40%, color-mix(in srgb, var(--accent) 22%, transparent) 0 60%, transparent 61%); }
+.layout-corners .certificate-inner { border-top: 2px solid color-mix(in srgb, var(--border) 40%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--border) 40%, transparent); }
+.layout-seal .certificate-header::after { content: "✧"; color: var(--accent); font-size: clamp(16px, 2.5vw, 36px); }
+.layout-diagonal { background: linear-gradient(150deg, color-mix(in srgb, var(--border) 11%, var(--paper)) 0 14%, var(--paper) 14% 86%, color-mix(in srgb, var(--border) 11%, var(--paper)) 86%); }
+.layout-editorial .certificate-inner { text-align: left; }
+.layout-editorial .certificate-main { align-items: flex-start; border-left: 4px solid var(--border); padding-left: 5%; }
+.layout-editorial .certificate-description { margin-left: 0; }
+.layout-editorial .certificate-footer { text-align: center; }
+.layout-double .certificate-title { text-transform: uppercase; letter-spacing: .08em; }
+.layout-double .recipient-rule { height: 3px; }
+
+.style-family-classic .certificate-title { text-transform: uppercase; letter-spacing: .12em; }
+.style-family-classic .certificate-recipient { letter-spacing: .025em; }
+.style-family-modern .certificate-title { font-weight: 700; letter-spacing: -.035em; }
+.style-family-modern .certificate-footer { padding-top: .8%; border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent); }
+.style-family-luxury .certificate-header { padding-bottom: .8%; border-bottom: 3px double var(--border); }
+.style-family-luxury .certificate-recipient { font-style: italic; letter-spacing: .035em; }
+.style-family-academic .certificate-title { padding-bottom: .25em; border-bottom: 3px double var(--border); font-variant: small-caps; }
+.style-family-academic .certificate-award { letter-spacing: .25em; }
+.style-family-recognition .certificate-main { margin: 0 2%; border: 1px dashed color-mix(in srgb, var(--border) 65%, transparent); }
+.style-family-recognition .certificate-course { letter-spacing: .08em; text-transform: uppercase; }
+.style-family-recognition .certificate-award { font-style: italic; }
+.style-family-wedding::before { border-style: double; border-width: 3px; }
+.style-family-wedding .certificate-title,.style-family-wedding .certificate-recipient { font-family: "Palatino Linotype", Georgia, serif; font-style: italic; }
+.style-family-wedding .certificate-spark { display: grid; place-items: center; width: clamp(18px,3vw,42px); height: clamp(18px,3vw,42px); border: 1px solid var(--border); border-radius: 50%; font-size: 0; }
+.style-family-wedding .certificate-spark::before { content: "❀"; color: var(--accent); font-size: clamp(16px,2.4vw,34px); }
+
+.orientation-portrait .certificate-inner { justify-content: space-around; }
+.orientation-portrait .certificate-header { min-height: 19%; }
+.orientation-portrait .certificate-main { padding: 4% 5%; }
+.orientation-portrait .certificate-footer { min-height: 20%; flex-wrap: wrap; }
+.orientation-portrait .certificate-date-block,.orientation-portrait .certificate-signature-block,.orientation-portrait .certificate-id-block { flex-basis: 30%; }
+.logo-position-left { align-self: flex-start; }
+.logo-position-center { align-self: center; }
+.logo-position-right { align-self: flex-end; }
+.signature-position-left { align-items: flex-start; }
+.signature-position-right { align-items: flex-end; }
+
+.pdf-document { margin: 0; padding: 0; }
+.pdf-document .certificate { position: absolute; top: 0; left: 0; width: 297mm; height: 210mm; margin: 0; aspect-ratio: auto; padding: 12mm; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
+.pdf-document .certificate.orientation-portrait { width: 210mm; height: 297mm; padding: 17mm; }
+.pdf-document .certificate-organization { font-size: 17pt; }
+.pdf-document .certificate-eyebrow,.pdf-document .certificate-award,.pdf-document .certificate-detail-label { font-size: 8pt; }
+.pdf-document .certificate-title { font-size: 31pt; }
+.pdf-document .certificate-recipient { font-size: 40pt; }
+.pdf-document .certificate-course { font-size: 22pt; }
+.pdf-document .certificate-description { font-size: var(--body-size); }
+.pdf-document .certificate-footer { font-size: 10pt; }
+.pdf-document .certificate-spark { font-size: 30pt; }
