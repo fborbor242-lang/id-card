@@ -3,7 +3,8 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const puppeteer = require('puppeteer');
+const puppeteer = require('puppeteer-core');
+const chromium = require('@sparticuz/chromium');
 const QRCode = require('qrcode');
 const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
 const { renderCertificate, certificateStyle } = require('../lib/certificate');
@@ -165,7 +166,12 @@ router.get('/download/:id', async (req, res) => {
       html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     </style></head><body class="pdf-document">${markup}</body></html>`;
 
-    browser = await puppeteer.launch({ args: ['--no-sandbox','--disable-setuid-sandbox'] });
+    browser = await puppeteer.launch({
+      args: chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless,
+    });
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle0' });
     const pdf = await page.pdf({ format: 'A4', landscape: !isPortrait, printBackground: true });

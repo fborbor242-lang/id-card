@@ -3,9 +3,10 @@ services:
     name: blaze231-api
     env: node
     plan: free
+    region: oregon
     rootDir: backend
     buildCommand: npm install
-    startCommand: npm start
+    startCommand: node src/index.js
     envVars:
       - key: NODE_ENV
         value: production
@@ -23,3 +24,4 @@ databases:
     databaseName: blaze231
     user: blaze231
     plan: free
+    region: oregon
