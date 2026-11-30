@@ -21,7 +21,7 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <span>© {new Date().getFullYear()} Blaze231 Technologies</span>
-      <span>Thoughtful recognition, beautifully presented.</span>
+      <span>Built by Francis</span>
     </footer>
   );
 }
