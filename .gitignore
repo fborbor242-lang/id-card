@@ -1,0 +1,5 @@
+/vendor/
+/uploads/logos/*
+/uploads/signatures/*
+!/uploads/logos/.htaccess
+!/uploads/signatures/.htaccess
