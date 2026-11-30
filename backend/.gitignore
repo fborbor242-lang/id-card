@@ -1,0 +1,8 @@
+node_modules/
+.env
+uploads/logos/*
+uploads/signatures/*
+uploads/tmp/*
+!uploads/logos/.gitkeep
+!uploads/signatures/.gitkeep
+!uploads/tmp/.gitkeep

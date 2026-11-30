@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+/* Certificate text alignment fix */
+.certificate-inner { text-align: center; }
+.certificate-header,
+.certificate-main,
+.certificate-footer { text-align: center; }
+.certificate-organization,
+.certificate-title,
+.certificate-recipient,
+.certificate-course,
+.certificate-description,
+.certificate-eyebrow,
+.certificate-award { text-align: center; margin-left: auto; margin-right: auto; }
+.certificate-date-block { text-align: left; align-items: flex-start; }
+.certificate-id-block { text-align: right; align-items: flex-end; }
+.certificate-signature-block { text-align: center; align-items: center; }
+
+/* Responsive nav fix */
+@media (max-width: 600px) {
+  .main-nav { gap: 6px; }
+  .main-nav a { font-size: 11px; padding: 8px 10px; }
+  .issued-certificate-heading { flex-direction: column; gap: 14px; }
+  .issued-certificate-actions { flex-wrap: wrap; gap: 8px; }
+  .issued-certificate-actions .button { flex: 1 1 auto; min-width: 120px; text-align: center; }
+}

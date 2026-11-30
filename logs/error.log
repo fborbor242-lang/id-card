@@ -1,0 +1,11 @@
+# Certificate download errors are appended here. Keep this file private.
+[2026-11-21T05:44:32-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-21T05:44:37-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-21T05:44:39-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-21T05:47:34-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-21T06:01:17-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-21T07:02:30-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-21T07:02:33-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-28T08:42:28-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-28T08:43:01-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
+[2026-11-28T08:44:31-05:00] Certificate download error (Error): Class "Dompdf\Adapter\CPDF" not found
