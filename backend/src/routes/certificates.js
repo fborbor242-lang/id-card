@@ -8,23 +8,14 @@ const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
 const { renderCertificate, certificateStyle } = require('../lib/certificate');
 
 // ---------------------------------------------------------------------------
-// Shared Chrome launcher — works on Render (downloaded via npx puppeteer browsers install)
+// Shared Chrome launcher — uses puppeteer's project-relative .cache/puppeteer
 // ---------------------------------------------------------------------------
 async function getBrowser() {
   const puppeteer = require('puppeteer');
   delete process.env.PUPPETEER_EXECUTABLE_PATH;
+  delete process.env.PUPPETEER_CACHE_DIR;
 
-  // Find the downloaded Chrome executable
-  const cacheDir = process.env.PUPPETEER_CACHE_DIR || '/opt/render/.cache/puppeteer';
-  let executablePath;
-  try {
-    // Search for the chrome binary under the cache dir
-    const { execSync } = require('child_process');
-    const result = execSync(`find ${cacheDir} -name "chrome" -type f 2>/dev/null | head -1`).toString().trim();
-    if (result) executablePath = result;
-  } catch (_) {}
-
-  const launchOptions = {
+  return puppeteer.launch({
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
@@ -33,10 +24,7 @@ async function getBrowser() {
       '--single-process',
     ],
     headless: true,
-  };
-  if (executablePath) launchOptions.executablePath = executablePath;
-
-  return puppeteer.launch(launchOptions);
+  });
 }
 
 const upload = multer({

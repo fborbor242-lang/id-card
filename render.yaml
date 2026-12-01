@@ -18,8 +18,6 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         sync: false
-      - key: PUPPETEER_CACHE_DIR
-        value: /opt/render/.cache/puppeteer
 
 databases:
   - name: blaze231-db
