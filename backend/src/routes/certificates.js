@@ -12,10 +12,19 @@ const { renderCertificate, certificateStyle } = require('../lib/certificate');
 // ---------------------------------------------------------------------------
 async function getBrowser() {
   const puppeteer = require('puppeteer');
-  // Unset PUPPETEER_EXECUTABLE_PATH so puppeteer uses its own downloaded Chrome,
-  // not any stale system path set in environment variables
   delete process.env.PUPPETEER_EXECUTABLE_PATH;
-  return puppeteer.launch({
+
+  // Find the downloaded Chrome executable
+  const cacheDir = process.env.PUPPETEER_CACHE_DIR || '/opt/render/.cache/puppeteer';
+  let executablePath;
+  try {
+    // Search for the chrome binary under the cache dir
+    const { execSync } = require('child_process');
+    const result = execSync(`find ${cacheDir} -name "chrome" -type f 2>/dev/null | head -1`).toString().trim();
+    if (result) executablePath = result;
+  } catch (_) {}
+
+  const launchOptions = {
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
@@ -24,7 +33,10 @@ async function getBrowser() {
       '--single-process',
     ],
     headless: true,
-  });
+  };
+  if (executablePath) launchOptions.executablePath = executablePath;
+
+  return puppeteer.launch(launchOptions);
 }
 
 const upload = multer({

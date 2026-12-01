@@ -5,19 +5,13 @@ set -o errexit
 # Install Node dependencies
 npm install
 
-# Ensure Puppeteer cache directory exists
-PUPPETEER_CACHE_DIR=/opt/render/.cache/puppeteer
+# Set Puppeteer cache to a persistent location
+export PUPPETEER_CACHE_DIR=/opt/render/.cache/puppeteer
 mkdir -p $PUPPETEER_CACHE_DIR
 
-# Download Chrome for Puppeteer
+# Download Chrome for Puppeteer into the cache dir
 npx puppeteer browsers install chrome
 
-# Cache Chrome binary between deploys
-if [[ ! -d $PUPPETEER_CACHE_DIR/chrome ]]; then
-  echo "...Copying Puppeteer cache from build cache"
-  cp -R /opt/render/project/src/backend/.cache/puppeteer/chrome/ $PUPPETEER_CACHE_DIR/
-else
-  echo "...Storing Puppeteer cache in build cache"
-  mkdir -p /opt/render/project/src/backend/.cache/puppeteer/
-  cp -R $PUPPETEER_CACHE_DIR/chrome /opt/render/project/src/backend/.cache/puppeteer/
-fi
+# Verify Chrome was downloaded
+echo "Chrome binary location:"
+find $PUPPETEER_CACHE_DIR -name "chrome" -type f 2>/dev/null || echo "WARNING: chrome binary not found!"
