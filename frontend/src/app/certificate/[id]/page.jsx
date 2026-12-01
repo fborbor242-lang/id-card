@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Nav, Footer } from '../../../components/Layout';
 import Certificate from '../../../components/Certificate';
-import { getTemplates, downloadUrl } from '../../../lib/api';
+import { getTemplates } from '../../../lib/api';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -14,6 +14,7 @@ export default function CertificatePage() {
   const [template, setTemplate] = useState(null);
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
+  const certRef = useRef(null);
 
   useEffect(() => {
     async function load() {
@@ -32,22 +33,52 @@ export default function CertificatePage() {
     load();
   }, [id]);
 
+  async function captureCanvas() {
+    const el = certRef.current?.querySelector('[data-certificate]');
+    if (!el) throw new Error('Certificate element not found');
+    const html2canvas = (await import('html2canvas')).default;
+    return html2canvas(el, {
+      scale: 3,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: null,
+      logging: false,
+    });
+  }
+
   async function downloadPng() {
     setDownloading(true);
     try {
-      const res = await fetch(`${API}/api/certificates/png/${id}`, { credentials: 'include' });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Server PNG generation failed');
-      }
-      const blob = await res.blob();
+      const canvas = await captureCanvas();
       const link = document.createElement('a');
-      link.download = `blaze231-certificate-${id}.png`;
-      link.href = URL.createObjectURL(blob);
+      link.download = `borbor-certificate-${id}.png`;
+      link.href = canvas.toDataURL('image/png');
       link.click();
-      URL.revokeObjectURL(link.href);
     } catch (e) {
       alert(`PNG download failed: ${e.message}`);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  async function downloadPdf() {
+    setDownloading(true);
+    try {
+      const canvas = await captureCanvas();
+      const { jsPDF } = await import('jspdf');
+      const imgData = canvas.toDataURL('image/png');
+      const isPortrait = template?.orientation === 'portrait';
+      const pdf = new jsPDF({
+        orientation: isPortrait ? 'portrait' : 'landscape',
+        unit: 'mm',
+        format: 'a4',
+      });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      pdf.addImage(imgData, 'PNG', 0, 0, pageW, pageH);
+      pdf.save(`borbor-certificate-${id}.pdf`);
+    } catch (e) {
+      alert(`PDF download failed: ${e.message}`);
     } finally {
       setDownloading(false);
     }
@@ -72,10 +103,12 @@ export default function CertificatePage() {
               <button className="button button-outline" onClick={downloadPng} disabled={downloading}>
                 {downloading ? 'Saving…' : 'Download PNG'}
               </button>
-              <a className="button button-primary" href={downloadUrl(id)} target="_blank" rel="noreferrer">Download PDF →</a>
+              <button className="button button-primary" onClick={downloadPdf} disabled={downloading}>
+                {downloading ? 'Saving…' : 'Download PDF →'}
+              </button>
             </div>
           </div>
-          <div className="issued-certificate-canvas">
+          <div className="issued-certificate-canvas" ref={certRef}>
             <div className={`certificate-stage${template?.orientation === 'portrait' ? ' portrait-stage' : ''}`}>
               {template
                 ? <Certificate
