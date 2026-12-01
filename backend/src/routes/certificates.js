@@ -12,6 +12,9 @@ const { renderCertificate, certificateStyle } = require('../lib/certificate');
 // ---------------------------------------------------------------------------
 async function getBrowser() {
   const puppeteer = require('puppeteer');
+  // Unset PUPPETEER_EXECUTABLE_PATH so puppeteer uses its own downloaded Chrome,
+  // not any stale system path set in environment variables
+  delete process.env.PUPPETEER_EXECUTABLE_PATH;
   return puppeteer.launch({
     args: [
       '--no-sandbox',
