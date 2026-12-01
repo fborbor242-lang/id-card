@@ -24,3 +24,7 @@ export const updateTemplateStatus = (id, is_active) => apiFetch(`/api/admin/temp
 export const getAdminUsers = () => apiFetch('/api/admin/users');
 export const updateUserRole = (id, role) => apiFetch(`/api/admin/users/${id}/role`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) });
 export const downloadUrl = (id) => `${API}/api/certificates/download/${id}`;
+
+// Wedding API
+export const getWeddingTemplates = () => apiFetch('/api/wedding/templates');
+export const getWeddingCertificate = (id) => apiFetch(`/api/wedding/certificate/${id}`);

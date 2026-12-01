@@ -16,6 +16,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/certificate.css', express.static(path.join(__dirname, '../public/certificate.css')));
+app.use('/wedding.css', express.static(path.join(__dirname, '../public/wedding.css')));
 
 app.use(session({
   store: new pgSession({ pool, createTableIfMissing: true }),
@@ -33,6 +34,7 @@ app.use(session({
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/templates', require('./routes/templates'));
 app.use('/api/certificates', require('./routes/certificates'));
+app.use('/api/wedding', require('./routes/wedding'));
 app.use('/api/admin', require('./routes/admin'));
 
 app.get('/health', (req, res) => res.json({ ok: true }));

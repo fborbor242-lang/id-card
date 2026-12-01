@@ -10,6 +10,7 @@ export function Nav({ active = '' }) {
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
         <Link className={active === 'gallery' ? 'active' : ''} href="/templates">Templates</Link>
+        <Link href="/wedding" style={{color:'#b76e79',fontWeight:600}}>💍 Wedding</Link>
         <Link href="/verify">Verify Certificate</Link>
         <Link className="nav-login" href="/login">Sign In</Link>
       </nav>

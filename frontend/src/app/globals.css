@@ -25,3 +25,100 @@ body { margin: 0; }
   .issued-certificate-actions { flex-wrap: wrap; gap: 8px; }
   .issued-certificate-actions .button { flex: 1 1 auto; min-width: 120px; text-align: center; }
 }
+
+/* ============================================================
+   Wedding Certificate Studio — additional styles
+   ============================================================ */
+.wedding-studio { max-width: 1400px; margin: 0 auto; padding: 0 max(2vw,16px) 60px; }
+.wedding-studio-hero { padding: 42px max(5vw,20px) 28px; background: linear-gradient(135deg, #fff9f7 0%, #fdf4f8 50%, #f8f4ff 100%); border-bottom: 1px solid #f0e8ec; }
+.wedding-studio-hero .eyebrow { color: #b76e79; }
+.wedding-studio-hero h1 { margin: 10px 0 8px; color: #3a2030; font-size: clamp(28px,4vw,46px); letter-spacing: -1px; }
+.wedding-studio-hero p { color: #6e5560; font-size: 15px; max-width: 580px; }
+
+/* Design gallery */
+.wedding-gallery-wrap { padding: 32px 0 24px; }
+.wedding-gallery-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.wedding-gallery-heading h2 { color: #3a2030; font-size: 20px; font-weight: 700; }
+.wedding-design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.wedding-design-card { border: 2px solid #f0e0e8; border-radius: 12px; overflow: hidden; background: #fff; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.wedding-design-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(180,100,120,.14); }
+.wedding-design-card.selected { border-color: #b76e79; box-shadow: 0 0 0 3px rgba(183,110,121,.22); }
+.wedding-design-preview { padding: 10px; background: #fdf8f9; }
+.wedding-design-info { padding: 12px 14px; }
+.wedding-design-info h3 { margin: 0 0 4px; color: #3a2030; font-size: 13px; font-weight: 700; }
+.wedding-design-meta { color: #9a7080; font-size: 11px; }
+.wedding-design-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* Studio layout */
+.wedding-studio-layout { display: grid; grid-template-columns: 400px 1fr; gap: 28px; align-items: start; margin-top: 24px; }
+@media (max-width: 900px) { .wedding-studio-layout { grid-template-columns: 1fr; } }
+
+/* Form panel */
+.wedding-form-panel { background: #fff; border: 1px solid #f0e0e8; border-radius: 14px; overflow: hidden; }
+.wedding-form-section { padding: 20px 22px; border-bottom: 1px solid #f8f0f2; }
+.wedding-form-section:last-child { border-bottom: none; }
+.wedding-form-section h3 { margin: 0 0 14px; color: #5a2838; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.wedding-form-section h3 .section-icon { font-size: 16px; }
+.wedding-field { margin-bottom: 12px; }
+.wedding-field label { display: block; margin-bottom: 4px; color: #5a3845; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.wedding-field input, .wedding-field textarea, .wedding-field select {
+  width: 100%; padding: 9px 11px; border: 1px solid #e8d8dc; border-radius: 7px;
+  background: #fff; color: #3a2030; font-size: 13px; outline: none;
+  transition: border-color .15s;
+}
+.wedding-field input:focus, .wedding-field textarea:focus, .wedding-field select:focus {
+  border-color: #b76e79; box-shadow: 0 0 0 3px rgba(183,110,121,.15);
+}
+.wedding-field textarea { min-height: 72px; resize: vertical; }
+.wedding-field-optional { color: #b09098; font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.wedding-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Photo upload */
+.wedding-photo-upload { display: flex; flex-direction: column; gap: 8px; }
+.wedding-photo-preview-row { display: flex; gap: 10px; }
+.wedding-photo-upload-box {
+  flex: 1; border: 2px dashed #e8d0d8; border-radius: 10px; padding: 12px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; background: #fdf8f9; transition: border-color .15s;
+  text-align: center;
+}
+.wedding-photo-upload-box:hover { border-color: #b76e79; }
+.wedding-photo-upload-box.has-image { border-style: solid; border-color: #b76e79; }
+.wedding-photo-upload-box img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 2px solid #e8c0c8; }
+.wedding-photo-upload-box .upload-label { font-size: 11px; color: #9a7080; font-weight: 600; }
+.wedding-photo-upload-box .upload-name { font-size: 10px; color: #b76e79; }
+.wedding-photo-remove { background: none; border: none; cursor: pointer; color: #cc6070; font-size: 11px; padding: 2px 6px; }
+
+/* Background upload */
+.wedding-bg-upload { border: 2px dashed #e8d0d8; border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; background: #fdf8f9; transition: border-color .15s; }
+.wedding-bg-upload:hover { border-color: #b76e79; }
+.wedding-bg-upload.has-image { border-style: solid; border-color: #b76e79; }
+.wedding-bg-preview { width: 100%; height: 80px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; }
+.wedding-bg-label { font-size: 11px; color: #9a7080; font-weight: 600; }
+
+/* Preview panel */
+.wedding-preview-panel { position: sticky; top: 24px; }
+.wedding-preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.wedding-preview-head h2 { color: #3a2030; font-size: 16px; font-weight: 700; }
+.wedding-preview-canvas { background: #f5ecef; border-radius: 12px; padding: 16px; }
+.wedding-preview-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+/* Step indicator */
+.wedding-steps { display: flex; gap: 0; margin: 20px 0; border-bottom: 2px solid #f0e0e8; }
+.wedding-step { padding: 10px 18px; color: #9a7080; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .15s; }
+.wedding-step.active { color: #b76e79; border-bottom-color: #b76e79; }
+.wedding-step-content { display: none; }
+.wedding-step-content.active { display: block; }
+
+/* Result page */
+.wedding-result-wrap { max-width: 960px; margin: 0 auto; padding: 40px max(4vw,20px); }
+.wedding-result-heading { margin-bottom: 24px; }
+.wedding-result-heading h1 { color: #3a2030; font-size: clamp(22px,3vw,34px); letter-spacing: -.5px; }
+.wedding-result-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.wedding-result-canvas { background: #f5ecef; border-radius: 14px; padding: 20px; margin-top: 24px; }
+
+/* Buttons — wedding theme */
+.button-wedding { background: linear-gradient(135deg, #b76e79, #9a4a58); color: #fff; border: none; }
+.button-wedding:hover { background: linear-gradient(135deg, #c47e88, #a85a68); }
+.button-wedding-outline { color: #b76e79; background: #fdf4f6; border-color: #e8c0c8; }
+.button-wedding-outline:hover { background: #f8e8ec; }
