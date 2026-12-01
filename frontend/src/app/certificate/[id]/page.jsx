@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Nav, Footer } from '../../../components/Layout';
 import Certificate from '../../../components/Certificate';
 import { getTemplates } from '../../../lib/api';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -37,10 +39,8 @@ export default function CertificatePage() {
     const el = certRef.current?.querySelector('[data-certificate]');
     if (!el) throw new Error('Certificate element not found');
 
-    // html2canvas cannot parse color-mix() — inject a style that overrides
-    // all properties using it with safe fallbacks before capture
+    // html2canvas cannot parse color-mix() — override with safe fallbacks before capture
     const override = document.createElement('style');
-    override.id = 'html2canvas-compat';
     override.textContent = `
       .certificate::after { border-color: transparent !important; }
       .certificate-frame::before { border-color: transparent !important; }
@@ -54,8 +54,6 @@ export default function CertificatePage() {
       .style-family-recognition .certificate-main { border-color: transparent !important; }
     `;
     document.head.appendChild(override);
-
-    const html2canvas = (await import('html2canvas')).default;
     let canvas;
     try {
       canvas = await html2canvas(el, {
@@ -90,7 +88,6 @@ export default function CertificatePage() {
     setDownloading(true);
     try {
       const canvas = await captureCanvas();
-      const { jsPDF } = await import('jspdf');
       const imgData = canvas.toDataURL('image/png');
       const isPortrait = template?.orientation === 'portrait';
       const pdf = new jsPDF({
