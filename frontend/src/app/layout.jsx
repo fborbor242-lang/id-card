@@ -1,6 +1,6 @@
 import './globals.css';
 
-export const metadata = { title: 'Blaze231 Certificate Generator', description: 'Create professional certificates in minutes.' };
+export const metadata = { title: 'Borbor Certificate Generator', description: 'Create professional certificates in minutes.' };
 
 export default function RootLayout({ children }) {
   return (

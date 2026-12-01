@@ -81,7 +81,7 @@ render_header('Administrator dashboard');
 ?>
 <div class="admin-page">
     <div class="admin-top">
-        <div><span class="eyebrow">Blaze231 administration</span><h1>Welcome, <?= e($_SESSION['admin_name'] ?? 'Administrator') ?></h1></div>
+        <div><span class="eyebrow">Borbor administration</span><h1>Welcome, <?= e($_SESSION['admin_name'] ?? 'Administrator') ?></h1></div>
         <div class="admin-actions"><a class="button button-outline button-small" href="<?= e(url('admin/types.php')) ?>">Certificate types</a><a class="button button-outline button-small" href="<?= e(url('admin/templates.php')) ?>">Templates and palettes</a><form method="post" action="<?= e(url('logout.php')) ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><button class="button button-outline button-small" type="submit">Sign out</button></form></div>
     </div>
     <?php if ($actionError !== null): ?><div class="flash flash-error" role="alert"><?= e($actionError) ?></div><?php endif; ?>

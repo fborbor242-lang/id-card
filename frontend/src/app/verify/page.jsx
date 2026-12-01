@@ -40,7 +40,7 @@ function VerifyContent() {
   return (
     <section className="verify-wrap">
       <div className="verify-card">
-        <span className="eyebrow">Blaze231 verification</span>
+        <span className="eyebrow">Borbor verification</span>
         <h1>Verify a certificate.</h1>
         <p>Enter the unique certificate ID to confirm an issued certificate record.</p>
         <form className="verify-form" onSubmit={handleSubmit}>

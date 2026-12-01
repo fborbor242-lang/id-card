@@ -28,7 +28,7 @@ export default function Home() {
       <main>
         <section className="home-hero">
           <div className="hero-copy">
-            <span className="eyebrow">Blaze231 Certificate Generator</span>
+            <span className="eyebrow">Borbor Certificate Generator</span>
             <h1>Create professional certificates <span>in minutes.</span></h1>
             <p>Celebrate every achievement with a beautifully crafted, print-ready certificate. Choose a design, add your details, and make the recognition official.</p>
             <div className="hero-actions">

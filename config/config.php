@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-define('APP_NAME', 'Blaze231 Certificate Generator');
-define('APP_BRAND', 'Blaze231 Technologies');
+define('APP_NAME', 'Borbor Certificate Generator');
+define('APP_BRAND', 'Borbor Technologies');
 define('APP_ROOT', dirname(__DIR__));
 define('APP_BASE_URL', rtrim((string) (getenv('APP_BASE_URL') ?: ''), '/'));
 define('DB_HOST', (string) (getenv('DB_HOST') ?: '127.0.0.1'));

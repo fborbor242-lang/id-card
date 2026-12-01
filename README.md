@@ -1,6 +1,6 @@
-# Blaze231 Certificate Generator
+# Borbor Certificate Generator
 
-A PHP 8.1+ and MySQL certificate generator by Blaze231 Technologies. It includes 65 HTML/CSS designs, dynamic certificate types, independent front/back templates and colors, configurable fields, reusable palettes, one- or two-page PDF generation, unique verification IDs, and an administrator dashboard.
+A PHP 8.1+ and MySQL certificate generator by Borbor Technologies. It includes 65 HTML/CSS designs, dynamic certificate types, independent front/back templates and colors, configurable fields, reusable palettes, one- or two-page PDF generation, unique verification IDs, and an administrator dashboard.
 
 ## Run with XAMPP
 

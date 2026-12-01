@@ -23,7 +23,7 @@ render_header('Verify a certificate');
 ?>
 <section class="verify-wrap">
     <div class="verify-card">
-        <span class="eyebrow">Blaze231 verification</span>
+        <span class="eyebrow">Borbor verification</span>
         <h1>Verify a certificate.</h1>
         <p>Enter the unique certificate ID or open this page from the QR code on a certificate to confirm its record.</p>
         <form class="verify-form" method="get" action="<?= e(url('verify.php')) ?>">

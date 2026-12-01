@@ -160,9 +160,9 @@ function render_header(string $title, string $active = ''): void
     </head>
     <body>
     <header class="site-header">
-        <a class="brand" href="<?= e(url('index.php')) ?>" aria-label="Blaze231 Certificate Generator home">
+        <a class="brand" href="<?= e(url('index.php')) ?>" aria-label="Borbor Certificate Generator home">
             <span class="brand-mark">B<span>231</span></span>
-            <span class="brand-copy"><strong>Blaze231</strong><small>TECHNOLOGIES</small></span>
+            <span class="brand-copy"><strong>Borbor</strong><small>TECHNOLOGIES</small></span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
             <a class="<?= $active === 'gallery' ? 'active' : '' ?>" href="<?= e(url('templates.php')) ?>">Templates</a>
@@ -182,7 +182,7 @@ function render_footer(): void
     ?>
     </main>
     <footer class="site-footer">
-        <span>© <?= date('Y') ?> Blaze231 Technologies</span>
+        <span>© <?= date('Y') ?> Borbor Technologies</span>
         <span>Built by Francis</span>
     </footer>
     </body>

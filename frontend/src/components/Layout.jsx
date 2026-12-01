@@ -4,9 +4,9 @@ import Link from 'next/link';
 export function Nav({ active = '' }) {
   return (
     <header className="site-header">
-      <Link className="brand" href="/" aria-label="Blaze231 Certificate Generator home">
+      <Link className="brand" href="/" aria-label="Borbor Certificate Generator home">
         <span className="brand-mark">B<span>231</span></span>
-        <span className="brand-copy"><strong>Blaze231</strong><small>TECHNOLOGIES</small></span>
+        <span className="brand-copy"><strong>Borbor</strong><small>TECHNOLOGIES</small></span>
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
         <Link className={active === 'gallery' ? 'active' : ''} href="/templates">Templates</Link>
@@ -20,7 +20,7 @@ export function Nav({ active = '' }) {
 export function Footer() {
   return (
     <footer className="site-footer">
-      <span>© {new Date().getFullYear()} Blaze231 Technologies</span>
+      <span>© {new Date().getFullYear()} Borbor Technologies</span>
       <span>Built by Francis</span>
     </footer>
   );

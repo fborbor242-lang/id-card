@@ -36,7 +36,7 @@ app.use('/api/certificates', require('./routes/certificates'));
 app.use('/api/admin', require('./routes/admin'));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
-app.get('/', (req, res) => res.json({ name: 'Blaze231 API', status: 'ok' }));
+app.get('/', (req, res) => res.json({ name: 'Borbor API', status: 'ok' }));
 
 const PORT = process.env.PORT || 4000;
 initDb().then(() => {

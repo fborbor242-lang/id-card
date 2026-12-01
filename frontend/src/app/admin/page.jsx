@@ -70,7 +70,7 @@ export default function Admin() {
       <main>
         <div className="admin-page">
           <div className="admin-top">
-            <div><span className="eyebrow">Blaze231 administration</span><h1>Welcome, {admin.name}</h1></div>
+            <div><span className="eyebrow">Borbor administration</span><h1>Welcome, {admin.name}</h1></div>
             <button className="button button-outline button-small" onClick={handleLogout}>Sign out</button>
           </div>
           {flash && <Flash type={flash.type} message={flash.message} />}
