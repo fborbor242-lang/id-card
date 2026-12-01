@@ -5,7 +5,7 @@ services:
     plan: free
     region: oregon
     rootDir: backend
-    buildCommand: apt-get install -y chromium || true && rm -rf node_modules && npm install
+    buildCommand: chmod +x render-build.sh && ./render-build.sh
     startCommand: node src/index.js
     envVars:
       - key: NODE_ENV
@@ -18,10 +18,8 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         sync: false
-      - key: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
-        value: "true"
-      - key: PUPPETEER_EXECUTABLE_PATH
-        value: /usr/bin/chromium
+      - key: PUPPETEER_CACHE_DIR
+        value: /opt/render/.cache/puppeteer
 
 databases:
   - name: blaze231-db

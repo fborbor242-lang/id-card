@@ -8,34 +8,11 @@ const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
 const { renderCertificate, certificateStyle } = require('../lib/certificate');
 
 // ---------------------------------------------------------------------------
-// Shared Chrome launcher — works on Render (system Chromium) and locally
+// Shared Chrome launcher — works on Render (downloaded via npx puppeteer browsers install)
 // ---------------------------------------------------------------------------
 async function getBrowser() {
-  // Candidate executable paths in priority order
-  const candidates = [
-    process.env.PUPPETEER_EXECUTABLE_PATH,
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/google-chrome',
-    '/snap/bin/chromium',
-  ].filter(Boolean);
-
-  let executablePath = null;
-  for (const c of candidates) {
-    if (fs.existsSync(c)) { executablePath = c; break; }
-  }
-
-  const puppeteer = require('puppeteer-core');
-
-  if (!executablePath) {
-    throw new Error(
-      'No Chromium/Chrome binary found. Set PUPPETEER_EXECUTABLE_PATH or install chromium.'
-    );
-  }
-
+  const puppeteer = require('puppeteer');
   return puppeteer.launch({
-    executablePath,
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
