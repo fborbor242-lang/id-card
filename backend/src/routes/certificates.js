@@ -1,10 +1,8 @@
 const express = require('express');
-const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const htmlPdf = require('html-pdf-node');
 const QRCode = require('qrcode');
 const { pool, getTemplateById, getTemplateByCode } = require('../lib/db');
 const { renderCertificate, certificateStyle } = require('../lib/certificate');
@@ -28,30 +26,9 @@ async function getBrowser() {
     if (fs.existsSync(c)) { executablePath = c; break; }
   }
 
-  // If no system Chrome found, fall back to html-pdf-node's bundled puppeteer
-  let puppeteer;
-  if (!executablePath) {
-    try {
-      const hpnDir = path.dirname(require.resolve('html-pdf-node/package.json'));
-      puppeteer = require(path.join(hpnDir, 'node_modules', 'puppeteer'));
-      executablePath = puppeteer.executablePath();
-    } catch (_) {
-      try {
-        puppeteer = require('puppeteer');
-        executablePath = puppeteer.executablePath();
-      } catch (__) { /* will throw below */ }
-    }
-  } else {
-    // Use puppeteer-core if available, otherwise html-pdf-node's puppeteer
-    try {
-      const hpnDir = path.dirname(require.resolve('html-pdf-node/package.json'));
-      puppeteer = require(path.join(hpnDir, 'node_modules', 'puppeteer'));
-    } catch (_) {
-      try { puppeteer = require('puppeteer'); } catch (__) { /* fall through */ }
-    }
-  }
+  const puppeteer = require('puppeteer-core');
 
-  if (!executablePath || !puppeteer) {
+  if (!executablePath) {
     throw new Error(
       'No Chromium/Chrome binary found. Set PUPPETEER_EXECUTABLE_PATH or install chromium.'
     );
@@ -331,15 +308,16 @@ html,body{margin:0;padding:0;width:${W};height:${H};overflow:hidden;background:#
 </style></head>
 <body class="pdf-document" style="position:relative">${markup}${qrHtml}</body></html>`;
 
-    const file = { content: html };
-    const pdfOptions = {
+    const browser = await getBrowser();
+    const pg = await browser.newPage();
+    await pg.setContent(html, { waitUntil: 'networkidle0' });
+    const pdfBuffer = await pg.pdf({
       format: 'A4',
       landscape: !isPortrait,
       printBackground: true,
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process'],
-    };
-    const pdfBuffer = await htmlPdf.generatePdf(file, pdfOptions);
+    });
+    await browser.close();
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="blaze231-certificate-${record.certificate_id}.pdf"`);
