@@ -41,7 +41,7 @@
 .certificate-title { max-width: 92%; overflow-wrap: anywhere; margin: 0 0 .45em; color: var(--heading); font-size: clamp(18px, 3.2vw, 52px); font-weight: 500; line-height: 1.08; }
 .certificate-award { color: var(--ink); }
 .certificate-recipient { max-width: 100%; overflow-wrap: anywhere; margin: .16em 0; color: var(--recipient); font-size: clamp(22px, 4vw, 64px); font-weight: 500; line-height: 1.08; }
-.recipient-rule { width: min(36%, 240px); height: 1px; margin: .4em auto .55em; background: var(--accent); }
+.recipient-rule { display: block; width: min(36%, 240px); height: 1px; margin: .4em auto .55em; background: var(--accent); }
 .certificate-course { max-width: 92%; overflow-wrap: anywhere; margin: .1em 0; color: var(--heading); font-size: clamp(13px, 2vw, 30px); font-weight: 700; }
 .certificate-description { max-width: 78%; margin: .55em auto 0; font-family: Arial, sans-serif; font-size: var(--body-size); line-height: 1.45; }
 .certificate-footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 3%; min-height: 15%; font-family: Arial, sans-serif; font-size: clamp(7px, .85vw, 13px); }
