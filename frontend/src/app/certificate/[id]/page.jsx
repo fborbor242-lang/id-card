@@ -36,14 +36,39 @@ export default function CertificatePage() {
   async function captureCanvas() {
     const el = certRef.current?.querySelector('[data-certificate]');
     if (!el) throw new Error('Certificate element not found');
+
+    // html2canvas cannot parse color-mix() — inject a style that overrides
+    // all properties using it with safe fallbacks before capture
+    const override = document.createElement('style');
+    override.id = 'html2canvas-compat';
+    override.textContent = `
+      .certificate::after { border-color: transparent !important; }
+      .certificate-frame::before { border-color: transparent !important; }
+      .frame-inset::after { border-color: transparent !important; }
+      .ornament-rays .certificate-spark { text-shadow: none !important; }
+      .layout-sidebar .certificate-inner { background-image: none !important; }
+      .layout-arch .certificate-inner { background-image: none !important; }
+      .layout-corners .certificate-inner { border-top-color: transparent !important; border-bottom-color: transparent !important; }
+      .layout-diagonal .certificate-inner { background-image: none !important; }
+      .style-family-modern .certificate-footer { border-top-color: transparent !important; }
+      .style-family-recognition .certificate-main { border-color: transparent !important; }
+    `;
+    document.head.appendChild(override);
+
     const html2canvas = (await import('html2canvas')).default;
-    return html2canvas(el, {
-      scale: 3,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: null,
-      logging: false,
-    });
+    let canvas;
+    try {
+      canvas = await html2canvas(el, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        logging: false,
+      });
+    } finally {
+      document.head.removeChild(override);
+    }
+    return canvas;
   }
 
   async function downloadPng() {
